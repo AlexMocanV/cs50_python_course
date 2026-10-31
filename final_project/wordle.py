@@ -30,40 +30,61 @@ def hard_mode_pass():
 
 def keyboard_input(event, word):              
     # Pressing a letter
-    if event.unicode and event.unicode.isalpha() and guesses <= 5:
-        key = event.unicode.upper()
-        add_letter(key)
+    if event.unicode and event.unicode.isalpha():
+        if guesses <= 5:
+            key = event.unicode.upper()
+            add_letter(key)
+        else:
+            load.instruction = "The word should have no more than 5 letters"
     # Pressing backspace / delete
     elif event.key == pygame.K_BACKSPACE or event.key == pygame.K_DELETE: 
         if len(guess) > 0 and guesses <= 5:
             remove_letter()
+        elif len(guess) == 0:
+            load.instruction = "There are no more letters to remove" 
+        elif (guesses <= 5) == False:
+            load.instruction = "Can't remove any letters, because there are no more guesses left"
+            
     # Pressing enter
     elif event.key == pygame.K_RETURN: 
         if len(guess) == 5 and guesses <= 5 and word_check(guess):
             if load.hard_mode_state == 0 or (load.hard_mode_state == 1 and hard_mode_pass()):
                 return word_guess(word)
+            elif load.hard_mode_state == 1 and hard_mode_pass() == False:
+                load.instruction = "The word must contain all the letters that are discovered"
+        elif len(guess) != 5:
+            load.instruction = "The word should be a 5-letter word" 
+        elif (guesses <= 5) == False:
+            load.instruction = "There are no more guesses left"
+        elif word_check(guess) == False:
+            load.instruction = "The word is invalid"
     return False
 
 def mouse_input(event):
     for letter in load.letters:
         curr_letter = load.keyboard[load.chr_int(letter)]
 
-        # Creates a rectangel the size of the image
+        # Creates a rectangle the size of the image
         img_rect = curr_letter[0].get_rect()
 
         # Places the rectangle in same position as the letter
         img_rect.topleft = (curr_letter[1], curr_letter[2])
 
         # Checks whether the mouse position is whithin the image's coordinates at the moment of clicking
-        if img_rect.collidepoint(event.pos) and guesses <= 5:
+        if img_rect.collidepoint(event.pos) and guesses <= 5 and len(guess) <= 5:
             add_letter(letter)
-
+        elif (guesses <= 5) == False:
+            load.instruction = "There are no more guesses left"
+        elif len(guess) > 5:
+            load.instruction = "The word should have no more than 5 letters"
     check_hard_mode(event)
 
 def check_hard_mode(event):
 
     curr = load.hard_mode_button
     # Creates a rectangle the size of the image
+    # get_rect returns a tuple = (0, 0, x, y) where x, y are the width and height of the image
+
     img_rect = curr[0].get_rect()
     
     # Places the rectangle in same position as the button
@@ -72,11 +93,15 @@ def check_hard_mode(event):
     if img_rect.collidepoint(event.pos) and guesses <= 5:
         # Changes the state of the button
         load.hard_mode_state = (1 - load.hard_mode_state) 
+        if load.hard_mode_state == 0:
+            load.instruction = "Hard mode is turned OF"
+        else: 
+            load.instruction = "Hard mode is turned ON"
 
 def word_check(wordd):
 
     str_wordd = ''.join(wordd).upper()
-    with open("valid_words.csv", 'r', newline='\n') as input_file:
+    with open(".\\data\\valid_words.csv", 'r', newline='\n') as input_file:
         reader = csv.DictReader(input_file)
         for row in reader:
             for val in row.values():
@@ -111,7 +136,12 @@ def word_guess(word):
     str_guess = ''.join(guess)
     # Checking whether the word guessed is the right one
     if str_guess == word or guesses == 6:
+        text = " Press ESC to quit"
         #print("RUNNING IS SET TO FALSE")
+        if str_guess == word:
+            load.instruction = "Congratulations, you guessed correctly " + '\n' + text
+        else:
+            load.instruction = f"You lost. The word was {word} " + '\n' + text
         return True
     
     for i in range(len(load.frecv)):

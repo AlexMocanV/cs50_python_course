@@ -8,9 +8,10 @@ all_textures = []
 keyboard_state = []
 frecv = []
 hard_mode_button = 0
+table_indicator_data = 0
 hard_mode_buttons_texture = []
 keyboard = []
-
+instruction = None
 loaded_keyboard = False
 loaded_table_of_guesses = False
 loaded_hard_mode_button = False
@@ -22,12 +23,13 @@ blank = 0
 def chr_int(a) -> int:
     return ord(a) - ord('A')
 
-def display_table_indicator():
+def display_table_indicator():  
 
+    global table_indicator_data
     import game
     screen = game.screen
     
-    path_of_text = "new_text_bar.png"
+    path_of_text = ".\\textures\\new_text_bar.png"
         
     img = pygame.image.load(path_of_text)
 
@@ -40,10 +42,81 @@ def display_table_indicator():
     x = 0
     y = 0
     x, y = (distance_to_the_first_letter - 4 * keyboard[0][0].get_width(),  distance_to_halfway_of_first_letter - 6.5 * keyboard[0][0].get_width())
-
+    table_indicator_data = (img, x, y)
     screen.blit(img, (x, y))
 
+def display_message(message = None):
 
+    if message == None:
+        return
+    
+    message = list(message.split(' '))
+    import game
+    screen = game.screen
+    
+    global table_indicator_data
+
+    # Initilizing pygame.font
+    pygame.font.init()
+
+    # Loading the font
+    font = pygame.font.Font('.\\fonts\\Grand9K_Pixel.ttf', int(screen.get_height() / 45))
+
+    curr_data = list(table_indicator_data) 
+
+    # Started the writing from inside the text bar 
+    native_x, native_y = ((curr_data[1] + screen.get_height() / 24, curr_data[2] + screen.get_height() / 24))
+    
+    x = native_x 
+    y = native_y 
+
+    table_rect = curr_data[0].get_rect()
+
+    limit_x  = native_x + table_rect[2] - 2 * screen.get_height() / 30
+
+    # Proccesing the message word by word and displaying each word based on their length
+    for word in message:
+        if word == '\n':
+            y += screen.get_height() / 30
+            x = native_x
+            continue
+
+        text_surface = pygame.font.Font.render(font, word, False, (34, 37, 46))
+
+        img_rect = text_surface.get_rect()
+        
+        rect = list(img_rect)
+        
+        if x + rect[2] > limit_x:
+            x = native_x
+            y += screen.get_height() / 30
+
+        screen.blit(text_surface, (x, y))
+        # Adding the lenght of the word (the lenght of the image) 
+        x += rect[2] 
+
+        # Space equivalent to one letter between each word
+        x += screen.get_height() / 60
+
+def display_hard_mode_text():
+
+    import game
+    screen = game.screen
+    
+    curr_data = hard_mode_button
+
+    # Initilizing pygame.font
+    pygame.font.init()
+
+    # Loading the font
+    font = pygame.font.Font('.\\fonts\\Grand9K_Pixel.ttf', int(screen.get_height() / 30))
+
+    text_surface = pygame.font.Font.render(font, "Hard Mode:", False, (255, 255, 255))
+
+    x, y = (curr_data[1] - (text_surface.get_width() / 2 - curr_data[0].get_width() / 2), curr_data[2] - keyboard[0][0].get_height())
+
+    screen.blit(text_surface, (x, y))
+        
 def load_hard_mode():
     # Importing locally to prevent circular import
     import game
@@ -54,14 +127,14 @@ def load_hard_mode():
     # Resized the buttons to be the same width as a letter    
 
     # Hard Mode OF button
-    path_of_button = "hard_mode_of_button.png"
+    path_of_button = ".\\textures\\hard_mode_of_button.png"
     
     img_of = pygame.image.load(path_of_button)
     
     img_of = pygame.transform.scale(img_of, (screen.get_height() / 12, screen.get_height() / 21))
     
     # Hard Mode ON button 
-    path_on_button = "hard_mode_on_button.png"
+    path_on_button = ".\\textures\\hard_mode_on_button.png"
     
     img_on = pygame.image.load(path_on_button)
 
@@ -93,8 +166,11 @@ def display_hard_mode():
         load_hard_mode()
 
     img, x, y = hard_mode_button
+
     hard_mode_button = (hard_mode_buttons_texture[hard_mode_state], x, y)
     screen.blit(hard_mode_buttons_texture[hard_mode_state], (x, y))
+
+    display_hard_mode_text()
 
 def loading_keyboard():
 
@@ -295,7 +371,7 @@ def main():
     # Always call display_keyboard before display_hard_mode because otherwise keyboard[][] won't be initiliazed
     display_hard_mode()
     display_table_indicator()
-    display_message()
+    display_message(instruction)
 
 if __name__ == "__main__":
     main()

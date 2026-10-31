@@ -12,7 +12,7 @@ running = True
 reader = {}
 def get_random_word():
 
-    with open("valid_solutions.csv", 'r', newline='\n') as input_file:
+    with open(".\\data\\valid_solutions.csv", 'r', newline='\n') as input_file:
         reader = csv.DictReader(input_file)
         rows = list(reader)
         if rows:
@@ -52,7 +52,7 @@ def pygame_setup():
         clock.tick(144)  # limits FPS to 144
 
     print("QUIT")  
-
+    
     waiting = True
     while waiting:
         for event in pygame.event.get():
