@@ -31,7 +31,7 @@ def hard_mode_pass():
 def keyboard_input(event, word):              
     # Pressing a letter
     if event.unicode and event.unicode.isalpha():
-        if guesses <= 5:
+        if len(guess) < 5:
             key = event.unicode.upper()
             add_letter(key)
         else:
@@ -71,12 +71,12 @@ def mouse_input(event):
         img_rect.topleft = (curr_letter[1], curr_letter[2])
 
         # Checks whether the mouse position is whithin the image's coordinates at the moment of clicking
-        if img_rect.collidepoint(event.pos) and guesses <= 5 and len(guess) <= 5:
+        if img_rect.collidepoint(event.pos) and guesses <= 5 and len(guess) < 5:
             add_letter(letter)
-        elif (guesses <= 5) == False:
+        elif img_rect.collidepoint(event.pos) and (guesses <= 5) == False:
             load.instruction = "There are no more guesses left"
-        elif len(guess) > 5:
-            load.instruction = "The word should have no more than 5 letters"
+        elif img_rect.collidepoint(event.pos) and (len(guess) == 5) == True and guesses <= 5:
+            load.instruction = "The word should be a 5-letter word"
     check_hard_mode(event)
 
 def check_hard_mode(event):
@@ -104,31 +104,41 @@ def word_check(wordd):
     with open(".\\data\\valid_words.csv", 'r', newline='\n') as input_file:
         reader = csv.DictReader(input_file)
         for row in reader:
-            for val in row.values():
+            for val in row.values(): 
                 if val.upper() == str_wordd:
                     return True
     return False
 
 def word_guess(word):
 
-
     global guess
     global guesses
+
+    remaining = {}
+    for ch in word:
+        remaining[ch] = remaining.get(ch, 0) + 1
+
     for i in range(5):
-        print(str(guess[i]), str(word[i]))
-        # Checking if the letter match
-        if str(guess[i]) == str(word[i]):
-            load.change_keyboard_state(i, 2)
+        if guess[i] == word[i]:
             load.change_table_state(i, 2)
-        # Checking if the letter is found anywhere in the word    
-        elif word.find(guess[i]) != -1:
+            load.change_keyboard_state(i, 2)
+            remaining[guess[i]] -= 1
+
+    # Yellows and grays (only for non-green positions)
+    for i in range(5):
+        if guess[i] == word[i]:
+            continue  # Already handled as green
+        if guess[i] in remaining and remaining[guess[i]] > 0:
+            load.change_table_state(i, 4)
+            # Keyboard: yellow only if not already green
             if load.keyboard_state[load.chr_int(guess[i])] != 2:
                 load.change_keyboard_state(i, 4)
-            load.change_table_state(i, 4)
-        # Stating that the letter is absent    
+            remaining[guess[i]] -= 1
         else:
             load.change_table_state(i, 0)
-            load.change_keyboard_state(i, 0)
+            # Keyboard: gray only if not already green or yellow
+            if load.keyboard_state[load.chr_int(guess[i])] not in (2, 4):
+                load.change_keyboard_state(i, 0)
 
     # Counting the number of guesses
     guesses += 1
@@ -143,7 +153,7 @@ def word_guess(word):
         else:
             load.instruction = f"You lost. The word was {word} " + '\n' + text
         return True
-    
+    load.add_progress_bars()
     for i in range(len(load.frecv)):
         load.frecv[i] = 0
     guess.clear()

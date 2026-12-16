@@ -1,5 +1,5 @@
 import pygame
-
+import csv
 # keyboard
 states_name = ["absent_", "selected_", "correct_", "default_", "present_"]
 letters = "QWERTYUIOPASDFGHJKLZXCVBNM"
@@ -7,28 +7,33 @@ letters = "QWERTYUIOPASDFGHJKLZXCVBNM"
 all_textures = []
 keyboard_state = []
 frecv = []
+progress_bars = []
 hard_mode_button = 0
 table_indicator_data = 0
+
 hard_mode_buttons_texture = []
 keyboard = []
+
 instruction = None
 loaded_keyboard = False
 loaded_table_of_guesses = False
 loaded_hard_mode_button = False
-
 hard_mode_state = False
+
 # table of guesses
 table_of_words_guessed = []
 blank = 0
+
 def chr_int(a) -> int:
     return ord(a) - ord('A')
 
 def display_table_indicator():  
 
     global table_indicator_data
+    
     import game
     screen = game.screen
-    
+
     path_of_text = ".\\textures\\new_text_bar.png"
         
     img = pygame.image.load(path_of_text)
@@ -38,7 +43,7 @@ def display_table_indicator():
     distance_to_the_first_letter = (screen.get_width() - keyboard[0][0].get_width() * 10 - 10 * (keyboard[0][0].get_width() / 12)) / 2
 
     distance_to_halfway_of_first_letter = int(screen.get_height() / 1.5) + (keyboard[0][0].get_height()) / 4
-
+    
     x = 0
     y = 0
     x, y = (distance_to_the_first_letter - 4 * keyboard[0][0].get_width(),  distance_to_halfway_of_first_letter - 6.5 * keyboard[0][0].get_width())
@@ -81,6 +86,7 @@ def display_message(message = None):
             x = native_x
             continue
 
+        # Transforms/Renders the text into an image
         text_surface = pygame.font.Font.render(font, word, False, (34, 37, 46))
 
         img_rect = text_surface.get_rect()
@@ -116,7 +122,100 @@ def display_hard_mode_text():
     x, y = (curr_data[1] - (text_surface.get_width() / 2 - curr_data[0].get_width() / 2), curr_data[2] - keyboard[0][0].get_height())
 
     screen.blit(text_surface, (x, y))
-        
+
+def display_valid_words_text():
+
+    import game
+    screen = game.screen
+
+    # Initilizing pygame.font
+    pygame.font.init()
+
+    # Loading the font
+    font = pygame.font.Font('.\\fonts\\Grand9K_Pixel.ttf', int(screen.get_height() / 30))
+
+    text_surface = pygame.font.Font.render(font, "Valid Words: " + calculate_valid_words(), False, (255, 255, 255))
+
+    x, y = ((screen.get_width() - screen.get_height() / 12 * 5 - 5 * (screen.get_height() / 12 / 12)), screen.get_height() / 12 / 3)    
+
+    screen.blit(text_surface, (x - text_surface.get_width() / 6, y))
+
+def calculate_valid_words():
+    number = 12972
+    absent = False
+    with open(".\\data\\valid_words.csv", 'r', newline='\n') as input_file:
+        reader = csv.DictReader(input_file)
+        rows = list(reader)
+        checked = {}
+        for row in rows:
+            for val in row.values(): 
+                checked[val.upper()] = 0
+        for letter in letters:
+            if keyboard_state[chr_int(letter)] == 0:
+                absent = True
+                for row in rows:
+                    for val in row.values(): 
+                        if checked[val.upper()] == 0 and val.upper().find(letter) != -1:
+                            number -= 1
+                            checked[val.upper()] = 1
+    if absent == True:
+        return str(number)
+    else:
+        return str(12972)
+
+#def display_progress_bar():
+def add_progress_bars():
+
+    # outline
+    import game
+    screen = game.screen
+    valid_words = calculate_valid_words()
+    valid_words = int(valid_words)
+
+    bar_width = screen.get_height() / 1.7
+    bar_height = screen.get_height() / 16
+
+    x, y = ((screen.get_width() - screen.get_height() / 12 * 7 - 7 * (screen.get_height() / 12 / 12)), screen.get_height() / 12 / 3 + keyboard[0][0].get_height() - keyboard[0][0].get_height() / 5)
+ 
+    path_of_text = ".\\textures\\valid_words_progress_bar.png"
+    
+    img = pygame.image.load(path_of_text)
+    
+    img = pygame.transform.scale(img, (bar_width,  bar_height))
+
+    #screen.blit(img, (x, y))
+    
+    padding = int(bar_height * 0.28)
+
+    max_fill_width = bar_width - (padding * 2)
+    fill_height = bar_height - (padding * 2)
+
+    max_words = 12972
+
+    progress = float(valid_words / max_words)
+    current_fill_width = int(max_fill_width * progress)
+     
+    fill_rect = pygame.Rect(
+        int(x + padding),
+        int(y + padding),
+        current_fill_width,
+        int(fill_height)
+    )
+    progress_bars.append(((img, x, y), fill_rect))
+    #pygame.draw.rect(screen, (240, 243, 248), fill_rect)
+
+def display_progress_bars():
+    import game
+    screen = game.screen
+    
+    k = 0
+    for x in progress_bars:
+        ((img, x, y), fill_rect) = x
+        screen.blit(img, (x, y + k * (keyboard[0][0].get_height() + screen.get_height() / 12 / 12)))
+        shifted_fill = fill_rect.move(0, k * (keyboard[0][0].get_height() + screen.get_height() / 12 / 12))
+        pygame.draw.rect(screen, (240, 243, 248), shifted_fill)
+        k += 1
+    
 def load_hard_mode():
     # Importing locally to prevent circular import
     import game
@@ -178,7 +277,7 @@ def loading_keyboard():
     screen = game.screen
     
     for letter in letters:
-        # Set state to default, appeareaces to each letter to 0, preprare the texture list of list
+        # Set state to default, appeareaces to each letter to 0, prepare the texture list of list
         new_list = []
         all_textures.append(new_list)
         keyboard_state.append(3)
@@ -342,7 +441,7 @@ def change_keyboard_state(index, state):
     import wordle
     guess = wordle.guess
     
-    letter = ord(guess[index]) - ord('A')
+    letter = chr_int(guess[index])
 
     # Changing the state of the keyboard
     keyboard_state[letter] = state
@@ -353,7 +452,7 @@ def change_table_state(index, state):
     guess = wordle.guess
     guesses = wordle.guesses
     # Changing the state of the Word Table
-    letter = ord(guess[index]) - ord('A')
+    letter = chr_int(guess[index])
     
     new_texture = all_textures[letter][state]
     
@@ -372,6 +471,8 @@ def main():
     display_hard_mode()
     display_table_indicator()
     display_message(instruction)
+    display_valid_words_text()
+    display_progress_bars()
 
 if __name__ == "__main__":
     main()
