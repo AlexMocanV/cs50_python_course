@@ -31,13 +31,6 @@ This project covers:
 - A fixed window size of 1920 x 1080, shown fullscreen. Textures and text are scaled from the window height, so the layout keeps its proportions.  
 - English five-letter words only.
 
-This project does not include:
-
-- Multiple rounds, a score history, or statistics between runs.  
-- Saving progress between runs.  
-- Multiplayer or online play.  
-- Customizable word lists, difficulty levels, or window sizes.
-
 ## Controls
 
 | Input | Action |
