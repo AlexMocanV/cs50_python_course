@@ -1,4 +1,4 @@
-# Pixel Wordle in Python
+# Pixel Wordle
 
 #### Video Demo:  <URL HERE>
 
