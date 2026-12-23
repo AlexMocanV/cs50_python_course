@@ -51,7 +51,7 @@ def pygame_setup():
         pygame.display.flip()
         clock.tick(144)  # limits FPS to 144
 
-    print("QUIT")  
+    #print("QUIT")  
     
     waiting = True
     while waiting:
@@ -66,7 +66,7 @@ def pygame_setup():
 def main():
     global word 
     word = get_random_word()
-    print(word)
+    #print(word)
     pygame_setup()
 
 if __name__ == "__main__":
