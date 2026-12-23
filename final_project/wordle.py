@@ -51,7 +51,7 @@ def keyboard_input(event, word):
             if load.hard_mode_state == 0 or (load.hard_mode_state == 1 and hard_mode_pass()):
                 return word_guess(word)
             elif load.hard_mode_state == 1 and hard_mode_pass() == False:
-                load.instruction = "The word must contain all the letters that are discovered"
+                load.instruction = "The word must contain all the letters that are discovered, because HARD MODE is ON"
         elif len(guess) != 5:
             load.instruction = "The word should be a 5-letter word" 
         elif (guesses <= 5) == False:
@@ -144,6 +144,7 @@ def word_guess(word):
     guesses += 1
     # Converting list to string 
     str_guess = ''.join(guess)
+    load.add_progress_bars()
     # Checking whether the word guessed is the right one
     if str_guess == word or guesses == 6:
         text = " Press ESC to quit"
@@ -153,7 +154,7 @@ def word_guess(word):
         else:
             load.instruction = f"You lost. The word was {word} " + '\n' + text
         return True
-    load.add_progress_bars()
+    #load.add_progress_bars()
     for i in range(len(load.frecv)):
         load.frecv[i] = 0
     guess.clear()

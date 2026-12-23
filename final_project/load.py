@@ -172,10 +172,10 @@ def add_progress_bars():
     valid_words = calculate_valid_words()
     valid_words = int(valid_words)
 
-    bar_width = screen.get_height() / 1.7
+    bar_width = screen.get_height() / 2.1
     bar_height = screen.get_height() / 16
 
-    x, y = ((screen.get_width() - screen.get_height() / 12 * 7 - 7 * (screen.get_height() / 12 / 12)), screen.get_height() / 12 / 3 + keyboard[0][0].get_height() - keyboard[0][0].get_height() / 5)
+    x, y = ((screen.get_width() - screen.get_height() / 12 * 7 - 7 * (screen.get_height() / 12 / 12)), screen.get_height() / 12 / 3 + keyboard[0][0].get_height() - keyboard[0][0].get_height() / 4)
  
     path_of_text = ".\\textures\\valid_words_progress_bar.png"
     
@@ -201,8 +201,16 @@ def add_progress_bars():
         current_fill_width,
         int(fill_height)
     )
-    progress_bars.append(((img, x, y), fill_rect))
-    #pygame.draw.rect(screen, (240, 243, 248), fill_rect)
+
+    pygame.font.init()
+        
+        # Loading the font
+    font = pygame.font.Font('.\\fonts\\Grand9K_Pixel.ttf', int(screen.get_height() / 30))
+
+    valid_words_text_surface = pygame.font.Font.render(font, str(calculate_valid_words()), False, (255, 255, 255))
+
+    progress_bars.append(((img, x, y), fill_rect, valid_words_text_surface))
+    #pygame.draw.rect(screen, (240, 243, 248), fill_rect) 
 
 def display_progress_bars():
     import game
@@ -210,10 +218,11 @@ def display_progress_bars():
     
     k = 0
     for x in progress_bars:
-        ((img, x, y), fill_rect) = x
+        ((img, x, y), fill_rect, valid_words_text_surface) = x
         screen.blit(img, (x, y + k * (keyboard[0][0].get_height() + screen.get_height() / 12 / 12)))
         shifted_fill = fill_rect.move(0, k * (keyboard[0][0].get_height() + screen.get_height() / 12 / 12))
         pygame.draw.rect(screen, (240, 243, 248), shifted_fill)
+        screen.blit(valid_words_text_surface, (x + screen.get_height() / 2.1 + screen.get_height() / 12 / 6, y + k * (keyboard[0][0].get_height() + screen.get_height() / 12 / 12 )))
         k += 1
     
 def load_hard_mode():
