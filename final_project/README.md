@@ -83,5 +83,5 @@ The game reads its images, fonts, and word lists from the `textures/`, `letters_
 ## Known limitations
 
 - File paths use Windows-style backslashes (for example `.\\data\\valid_words.csv`), so the game is written to run on Windows as it is. On macOS or Linux, the paths would need to be changed to forward slashes.
-- The screen size is fixed in code at 1920 x 1080 and always starts fullscreen.
+- Window is always set to fullscreen.
 - The valid-words counter is recalculated from the word list on every frame where it is needed, so it may slow down on weaker computers.
