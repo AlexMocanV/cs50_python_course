@@ -144,7 +144,8 @@ def word_guess(word):
     guesses += 1
     # Converting list to string 
     str_guess = ''.join(guess)
-    load.add_progress_bars()
+    if str_guess != word:
+        load.add_progress_bars()
     # Checking whether the word guessed is the right one
     if str_guess == word or guesses == 6:
         text = " Press ESC to quit"
